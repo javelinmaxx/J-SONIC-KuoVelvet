@@ -1,5 +1,18 @@
 # Kuo Velvet
 
+[Download Kuo Velvet](https://github.com/javelinmaxx/J-SONIC-KuoVelvet/releases/latest) · [Suite](https://github.com/javelinmaxx/J-SONIC-Processor-Suite) · [Build guide](https://github.com/javelinmaxx/J-SONIC-Processor-Suite/blob/master/docs/BUILDING.md)
+
+Build this project in the suite at `projects/KuoVelvet`. The parent checkout provides
+JUCE, shared DSP and UI components, and plugin versions. Run build commands from
+the suite root.
+
+```sh
+git clone --recurse-submodules --shallow-submodules --depth 1 https://github.com/javelinmaxx/J-SONIC-Processor-Suite.git
+cd J-SONIC-Processor-Suite
+cmake -S projects/KuoVelvet -B build/KuoVelvet -DCMAKE_BUILD_TYPE=Release
+cmake --build build/KuoVelvet --config Release --target KuoVelvet_VST3
+```
+
 Kuo Velvet isolates Kuo Stereo's Velvet widening stage as an independent J-SONIC
 plugin, with pale-blue styling, one-sentence hover hints, and a 50–120%
 scalable editor. Its 444 × 382 panel places Width, Transient, Attack, Side,
