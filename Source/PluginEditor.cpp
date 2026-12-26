@@ -1,5 +1,4 @@
 #include "PluginEditor.h"
-#include "../../Shared/EditorScaling.h"
 #include "../../Shared/EditorTooltips.h"
 #include "../../Shared/KuoPalette.h"
 using namespace stageStyle;
@@ -85,7 +84,10 @@ KuoVelvetEditor::KuoVelvetEditor (KuoVelvetProcessor& p) : AudioProcessorEditor 
         bandAttachments[i] = std::make_unique<State::SliderAttachment> (p.parameters, bandIds[i], slider);
         editorTooltips::setHint (slider, bandLabels[i], bandHints[i]);
     }
-    editorScaling::enable (*this, designWidth, designHeight);
+    folding.enable (*this, p.parameters, designWidth, designHeight,
+    {
+        { "FREQUENCY BANDS", {16,244,412,122}, 0, 2 }
+    });
     gpu.attach (*this);
     dimmer.attach (*this, p.parameters, &bypass);
 }
@@ -105,7 +107,7 @@ void KuoVelvetEditor::resized()
         bandLabels[i].setBounds (28, y, 102, 24);
         bandSliders[i].setBounds (130, y, 278, 24);
     }
-    const auto scale = editorScaling::transform (*this, designWidth, designHeight);
+    const auto scale = folding.scale();
     comparison.setBounds (16, 52, designWidth - 32, suitePresets::Strip::barHeight);
     comparison.setTransform (scale);
     titleHint.setTransform (scale);
@@ -114,12 +116,17 @@ void KuoVelvetEditor::resized()
     for (auto& label : labels) label.setTransform (scale);
     for (auto& slider : bandSliders) slider.setTransform (scale);
     for (auto& label : bandLabels) label.setTransform (scale);
+    folding.layout();
 }
 void KuoVelvetEditor::paint (juce::Graphics& g)
 {
     g.fillAll (background);
+    folding.paint (g, [&] { paintContent (g); });
+}
+
+void KuoVelvetEditor::paintContent (juce::Graphics& g)
+{
     g.saveState();
-    g.addTransform (editorScaling::transform (*this, designWidth, designHeight));
     g.setGradientFill (juce::ColourGradient (background.brighter (0.015f), 0, 0,
                                             background.darker (0.06f), 0, designHeight, false));
     g.fillRect (0, 0, designWidth, designHeight);
